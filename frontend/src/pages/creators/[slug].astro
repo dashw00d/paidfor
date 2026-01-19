@@ -1,0 +1,185 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CreatorReportCard from '../../components/CreatorReportCard';
+
+interface TopSponsor {
+  brand_id: number;
+  name: string;
+  slug: string;
+  count: number;
+}
+
+interface CreatorData {
+  id: number;
+  channel_id: string;
+  name: string;
+  slug: string;
+  sponsorship_count: number;
+}
+
+interface CreatorStatsData {
+  creator_id: number;
+  creator_name: string;
+  creator_slug: string;
+  channel_id: string;
+  total_sponsorships: number;
+  total_videos: number;
+  unique_brands: number;
+  sellout_score: string;
+  sellout_level: string;
+  sponsor_saturation: string;
+  total_views: number;
+  formatted_views: string;
+  total_exposure_seconds: number;
+  formatted_exposure: string;
+  estimated_earnings: string;
+  formatted_earnings: string;
+  avg_script_similarity: number | null;
+  forensic_rating: number | null;
+  authenticity_level: string;
+  undisclosed_count: number;
+  disclosure_rate: string;
+  compliance_level: string;
+  scam_brand_count: number;
+  deleted_video_count: number;
+  top_sponsors: TopSponsor[] | null;
+  category_breakdown: Record<string, number> | null;
+  monthly_trend: Record<string, number> | null;
+  calculated_at: string | null;
+}
+
+export async function getStaticPaths() {
+  const API_URL = import.meta.env.PUBLIC_API_URL || 'http://shill-api.test/api';
+  const response = await fetch(`${API_URL}/creators`);
+  const creators: CreatorData[] = await response.json();
+
+  const paths = await Promise.all(creators.map(async (creator) => {
+    let stats: CreatorStatsData | null = null;
+    try {
+      const statsResponse = await fetch(`${API_URL}/creators/${creator.slug}/stats`);
+      if (statsResponse.ok) {
+        stats = await statsResponse.json();
+      }
+    } catch (e) {
+      // Stats not available yet
+    }
+
+    return {
+      params: { slug: creator.slug },
+      props: { creator, stats },
+    };
+  }));
+
+  return paths;
+}
+
+interface Props {
+  creator: CreatorData;
+  stats: CreatorStatsData | null;
+}
+
+const { creator, stats } = Astro.props;
+const youtubeChannelUrl = `https://www.youtube.com/channel/${creator.channel_id}`;
+---
+
+<Layout title={`${creator.name} | Report Card | PaidFor.net`}>
+  <main>
+    <a href="/" class="back-link">[&larr; BACK TO LEDGER]</a>
+
+    <header class="page-header">
+      <h1>{creator.name}</h1>
+      <p class="subtitle">
+        <a href={youtubeChannelUrl} target="_blank" rel="noopener noreferrer">
+          [VIEW YOUTUBE CHANNEL &rarr;]
+        </a>
+      </p>
+    </header>
+
+    <section class="quick-stats">
+      <div class="quick-stat">
+        <div class="quick-stat-label">TOTAL SPONSORSHIPS</div>
+        <div class="quick-stat-value">{creator.sponsorship_count}</div>
+      </div>
+    </section>
+
+    <CreatorReportCard client:visible creatorSlug={creator.slug} stats={stats} />
+  </main>
+</Layout>
+
+<style>
+  main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .back-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.875rem;
+    color: #6B7280;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link:hover {
+    color: #000;
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #000;
+  }
+
+  .page-header h1 {
+    font-family: 'Space Mono', monospace;
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+  }
+
+  .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  .subtitle a {
+    color: #6B7280;
+    text-decoration: none;
+  }
+
+  .subtitle a:hover {
+    color: #000;
+    text-decoration: underline;
+  }
+
+  .quick-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quick-stat {
+    background: #F4F4F4;
+    border: 1px solid #000;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .quick-stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+  }
+
+  .quick-stat-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+</style>

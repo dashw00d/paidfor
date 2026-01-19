@@ -1,0 +1,205 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ShillChart from '../../components/ShillChart';
+import ForensicDossier from '../../components/ForensicDossier';
+
+interface BrandData {
+  name: string;
+  slug: string;
+  shill_score: number;
+  total_sponsorships: number;
+  monthly_history: Array<{ month: string; score: number }>;
+}
+
+interface WebsiteIntel {
+  brand_id: number;
+  homepage_url: string | null;
+  platform_detected: string | null;
+  is_dropshipper: boolean;
+  has_broken_social_links: boolean;
+  social_links_checked: Record<string, string> | null;
+  website_risk_score: number;
+  risk_level: string;
+  last_scraped_at: string | null;
+}
+
+interface BrandForensicsData {
+  brand_id: number;
+  brand_name: string;
+  brand_slug: string;
+  ecosystem_risk_score: number;
+  ecosystem_risk_level: string;
+  risky_cosponsor_count: number;
+  risky_cosponsor_brands: Array<{ name: string; risk: number }>;
+  total_cosponsor_count: number;
+  avg_discount_percentage: string | null;
+  max_discount_percentage: string | null;
+  discount_aggressiveness_score: number;
+  discount_aggressiveness_level: string;
+  fomo_keyword_count: number;
+  fomo_keywords_found: string[];
+  avg_domain_risk_score: number;
+  high_risk_domain_count: number;
+  website_intel: WebsiteIntel | null;
+  dossier_completeness: number;
+  overall_forensic_risk: number;
+  overall_risk_level: string;
+  calculated_at: string | null;
+}
+
+export async function getStaticPaths() {
+  const API_URL = import.meta.env.PUBLIC_API_URL || 'http://shill-api.test/api';
+  const response = await fetch(`${API_URL}/brands`);
+  const brands: BrandData[] = await response.json();
+
+  const paths = await Promise.all(brands.map(async (brand) => {
+    let forensics: BrandForensicsData | null = null;
+    try {
+      const forensicsResponse = await fetch(`${API_URL}/brands/${brand.slug}/forensics`);
+      if (forensicsResponse.ok) {
+        forensics = await forensicsResponse.json();
+      }
+    } catch (e) {
+      // Forensics not available yet
+    }
+
+    return {
+      params: { slug: brand.slug },
+      props: { brand, forensics },
+    };
+  }));
+
+  return paths;
+}
+
+interface Props {
+  brand: BrandData;
+  forensics: BrandForensicsData | null;
+}
+
+const { brand, forensics } = Astro.props;
+
+function getScoreClass(score: number): string {
+  if (score >= 70) return 'score-high';
+  if (score >= 40) return 'score-medium';
+  return 'score-low';
+}
+---
+
+<Layout title={`${brand.name} | Brand Dossier | PaidFor.net`}>
+  <main>
+    <a href="/" class="back-link">[&larr; BACK TO LEDGER]</a>
+
+    <header class="page-header">
+      <h1>{brand.name}</h1>
+      <p class="subtitle">Brand Dossier</p>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">THE TOTAL BILL</div>
+        <div class={`stat-value ${getScoreClass(brand.shill_score)}`}>{brand.shill_score}/100</div>
+        <div class="stat-sublabel">Risk Score</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">THE PAYROLL</div>
+        <div class="stat-value">{brand.total_sponsorships}</div>
+        <div class="stat-sublabel">Total Sponsorships</div>
+      </div>
+    </section>
+
+    <ShillChart client:visible history={brand.monthly_history} />
+
+    <ForensicDossier client:visible brandSlug={brand.slug} forensics={forensics} />
+  </main>
+</Layout>
+
+<style>
+  main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .back-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.875rem;
+    color: #6B7280;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link:hover {
+    color: #000;
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #000;
+  }
+
+  .page-header h1 {
+    font-family: 'Space Mono', monospace;
+    margin: 0 0 0.25rem;
+    font-size: 2rem;
+  }
+
+  .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    color: #6B7280;
+    margin: 0;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: #F4F4F4;
+    border: 1px solid #000;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .stat-sublabel {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #6B7280;
+    margin-top: 0.25rem;
+  }
+
+  .score-high {
+    color: #FF3B30;
+  }
+
+  .score-medium {
+    color: #F59E0B;
+  }
+
+  .score-low {
+    color: #22C55E;
+  }
+</style>

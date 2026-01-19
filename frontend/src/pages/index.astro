@@ -1,0 +1,231 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LiveLedger from '../components/LiveLedger';
+
+interface BrandData {
+  name: string;
+  slug: string;
+  shill_score: number;
+  total_sponsorships: number;
+}
+
+interface CreatorData {
+  id: number;
+  channel_id: string;
+  name: string;
+  slug: string;
+  sponsorship_count: number;
+}
+
+const API_URL = import.meta.env.PUBLIC_API_URL || 'http://shill-api.test/api';
+
+let brands: BrandData[] = [];
+let creators: CreatorData[] = [];
+
+try {
+  const [brandsResponse, creatorsResponse] = await Promise.all([
+    fetch(`${API_URL}/brands`),
+    fetch(`${API_URL}/creators`),
+  ]);
+  brands = await brandsResponse.json();
+  creators = await creatorsResponse.json();
+} catch (e) {
+  // API not available during build without backend running
+}
+
+function getScoreClass(score: number): string {
+  if (score >= 70) return 'score-high';
+  if (score >= 40) return 'score-medium';
+  return 'score-low';
+}
+---
+
+<Layout title="PaidFor.net | The Internet's Ledger of Purchased Opinions">
+  <main>
+    <header class="site-header">
+      <h1>PaidFor.net</h1>
+      <p class="tagline">The Internet's Ledger of Purchased Opinions</p>
+    </header>
+
+    <LiveLedger client:visible />
+
+    <section class="section">
+      <div class="section-header">
+        <h2>TOP BRANDS</h2>
+        <span class="section-count">{brands.length} tracked</span>
+      </div>
+
+      {brands.length > 0 ? (
+        <div class="grid">
+          {brands.slice(0, 12).map((brand) => (
+            <a href={`/brands/${brand.slug}`} class="card">
+              <div class="card-name">{brand.name}</div>
+              <div class="card-stats">
+                <span class={`score ${getScoreClass(brand.shill_score)}`}>
+                  [{brand.shill_score}/100]
+                </span>
+                <span class="stat">{brand.total_sponsorships} sponsorships</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p>No brands found. Start the Laravel backend and add some data.</p>
+          <code>cd backend && php artisan serve</code>
+        </div>
+      )}
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>TOP CREATORS</h2>
+        <span class="section-count">{creators.length} tracked</span>
+      </div>
+
+      {creators.length > 0 ? (
+        <div class="grid">
+          {creators.slice(0, 12).map((creator) => (
+            <a href={`/creators/${creator.slug}`} class="card">
+              <div class="card-name">{creator.name}</div>
+              <div class="card-stats">
+                <span class="stat">{creator.sponsorship_count} sponsorships</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p>No creators found yet.</p>
+        </div>
+      )}
+    </section>
+  </main>
+</Layout>
+
+<style>
+  main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .site-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #000;
+  }
+
+  .site-header h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: 2.5rem;
+    margin: 0 0 0.5rem;
+    letter-spacing: 2px;
+  }
+
+  .tagline {
+    font-family: 'JetBrains Mono', monospace;
+    color: #6B7280;
+    margin: 0;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .section {
+    margin-bottom: 3rem;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #000;
+  }
+
+  .section-header h2 {
+    font-family: 'Space Mono', monospace;
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: 1px;
+  }
+
+  .section-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #6B7280;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: #F4F4F4;
+    padding: 1rem;
+    border: 1px solid #000;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.2s;
+  }
+
+  .card:hover {
+    background: #E8E8E8;
+  }
+
+  .card-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-stats {
+    display: flex;
+    gap: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #6B7280;
+  }
+
+  .score {
+    font-weight: 700;
+  }
+
+  .score-high {
+    color: #FF3B30;
+  }
+
+  .score-medium {
+    color: #F59E0B;
+  }
+
+  .score-low {
+    color: #22C55E;
+  }
+
+  .stat {
+    color: #6B7280;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    border: 1px solid #000;
+    font-family: 'JetBrains Mono', monospace;
+    color: #6B7280;
+  }
+
+  .empty-state code {
+    display: block;
+    margin-top: 1rem;
+    padding: 0.5rem;
+    background: #E8E8E8;
+    border: 1px solid #000;
+  }
+</style>

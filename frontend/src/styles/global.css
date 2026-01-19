@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  --color-ink: #000000;
+  --color-paper: #F4F4F4;
+  --color-alert: #FF3B30;
+  --color-warning: #F59E0B;
+  --color-success: #22C55E;
+  --font-header: 'Space Mono', monospace;
+  --font-body: 'JetBrains Mono', monospace;
+  --border-standard: 1px solid #000000;
+}
+
+* {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-header);
+  font-weight: 700;
+}
+
+a {
+  color: var(--color-ink);
+}
+
+code, pre {
+  font-family: var(--font-body);
+}
+
+/* Utility classes */
+.stamp {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 2px solid currentColor;
+  font-weight: 700;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  font-family: var(--font-header);
+}
+
+.stamp-alert {
+  color: var(--color-alert);
+  border-color: var(--color-alert);
+}
+
+.stamp-warning {
+  color: var(--color-warning);
+  border-color: var(--color-warning);
+}
+
+.stamp-success {
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.receipt-box {
+  background: var(--color-paper);
+  border: var(--border-standard);
+  padding: 1rem;
+}
+
+/* Animation for loading states */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.cursor-blink::after {
+  content: '_';
+  animation: blink 1s infinite;
+}
