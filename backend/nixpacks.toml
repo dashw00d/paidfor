@@ -31,6 +31,7 @@ nixPkgs = [
 
     # Scraper dependencies (used by Vultr, harmless on Main)
     "python311",
+    "python311Packages.pip",
     "ffmpeg"
 ]
 
@@ -51,7 +52,7 @@ cmds = [
     "php artisan filament:cache-components",
 
     # Install Python packages
-    "pip install supervisor yt-dlp",
+    "python -m pip install supervisor yt-dlp",
 
     # Make deployment scripts executable
     "chmod +x /app/deploy/*.sh || true"
