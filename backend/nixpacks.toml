@@ -61,4 +61,4 @@ cmds = [
 [start]
 # Default: run supervisor (Main VPS)
 # Override in Coolify for Vultr: php artisan horizon
-cmd = "/app/deploy/start.sh"
+cmd = "bash /app/deploy/start.sh"

@@ -50,8 +50,16 @@ interface CreatorStatsData {
 
 export async function getStaticPaths() {
   const API_URL = import.meta.env.PUBLIC_API_URL || 'http://shill-api.test/api';
-  const response = await fetch(`${API_URL}/creators`);
-  const creators: CreatorData[] = await response.json();
+  let creators: CreatorData[] = [];
+  try {
+    const response = await fetch(`${API_URL}/creators`);
+    if (!response.ok) {
+      return [];
+    }
+    creators = await response.json();
+  } catch (e) {
+    return [];
+  }
 
   const paths = await Promise.all(creators.map(async (creator) => {
     let stats: CreatorStatsData | null = null;

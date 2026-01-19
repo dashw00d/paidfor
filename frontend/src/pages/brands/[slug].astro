@@ -49,8 +49,16 @@ interface BrandForensicsData {
 
 export async function getStaticPaths() {
   const API_URL = import.meta.env.PUBLIC_API_URL || 'http://shill-api.test/api';
-  const response = await fetch(`${API_URL}/brands`);
-  const brands: BrandData[] = await response.json();
+  let brands: BrandData[] = [];
+  try {
+    const response = await fetch(`${API_URL}/brands`);
+    if (!response.ok) {
+      return [];
+    }
+    brands = await response.json();
+  } catch (e) {
+    return [];
+  }
 
   const paths = await Promise.all(brands.map(async (brand) => {
     let forensics: BrandForensicsData | null = null;
