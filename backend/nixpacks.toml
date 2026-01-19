@@ -45,16 +45,8 @@ cmds = [
 
 [phases.build]
 cmds = [
-    # Laravel optimization
-    "php artisan config:cache",
-    "php artisan event:cache",
-    "php artisan route:cache",
-    "php artisan view:cache",
-    "php artisan filament:cache-components",
-
-    # Install Python packages
-
     # Make deployment scripts executable
+    # Laravel caching moved to start.sh (needs runtime env vars)
     "chmod +x /app/deploy/*.sh || true"
 ]
 
