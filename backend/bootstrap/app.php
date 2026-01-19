@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust all proxies (Coolify, Cloudflare, etc.)
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'api.key' => \App\Http\Middleware\ValidateApiKey::class,
         ]);
