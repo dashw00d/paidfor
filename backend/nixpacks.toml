@@ -25,7 +25,6 @@ nixPkgs = [
 
     # Web server stack
     "nginx",
-    "supervisor",
 
     # Node for Filament/Vite assets
     "nodejs_20",
@@ -51,8 +50,8 @@ cmds = [
     "php artisan view:cache",
     "php artisan filament:cache-components",
 
-    # Install yt-dlp for scraper (runs on both, only used on Vultr)
-    "pip install yt-dlp",
+    # Install Python packages
+    "pip install supervisor yt-dlp",
 
     # Make deployment scripts executable
     "chmod +x /app/deploy/*.sh || true"
