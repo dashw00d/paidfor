@@ -1,5 +1,39 @@
+# Nixpacks build configuration for Laravel + Horizon
+# Used by both Main VPS (web + light queues) and Vultr (scraper queues)
+
 [phases.setup]
-nixPkgs = ["php83", "php83Extensions.pdo", "php83Extensions.pdo_mysql", "php83Extensions.pdo_sqlite", "php83Extensions.mbstring", "php83Extensions.xml", "php83Extensions.curl", "php83Extensions.zip", "php83Extensions.gd", "php83Extensions.bcmath", "php83Extensions.intl", "php83Extensions.tokenizer", "php83Extensions.fileinfo", "php83Extensions.pcntl", "php83Extensions.redis", "nodejs_20"]
+nixPkgs = [
+    # PHP core
+    "php83",
+    "php83Packages.composer",
+
+    # PHP extensions
+    "php83Extensions.pdo",
+    "php83Extensions.pdo_mysql",
+    "php83Extensions.pdo_sqlite",
+    "php83Extensions.redis",
+    "php83Extensions.mbstring",
+    "php83Extensions.xml",
+    "php83Extensions.curl",
+    "php83Extensions.zip",
+    "php83Extensions.gd",
+    "php83Extensions.bcmath",
+    "php83Extensions.intl",
+    "php83Extensions.tokenizer",
+    "php83Extensions.fileinfo",
+    "php83Extensions.pcntl",
+
+    # Web server stack
+    "nginx",
+    "supervisor",
+
+    # Node for Filament/Vite assets
+    "nodejs_20",
+
+    # Scraper dependencies (used by Vultr, harmless on Main)
+    "python311",
+    "ffmpeg"
+]
 
 [phases.install]
 cmds = [
@@ -10,11 +44,21 @@ cmds = [
 
 [phases.build]
 cmds = [
+    # Laravel optimization
     "php artisan config:cache",
+    "php artisan event:cache",
     "php artisan route:cache",
     "php artisan view:cache",
-    "php artisan filament:cache-components"
+    "php artisan filament:cache-components",
+
+    # Install yt-dlp for scraper (runs on both, only used on Vultr)
+    "pip install yt-dlp",
+
+    # Make deployment scripts executable
+    "chmod +x /app/deploy/*.sh || true"
 ]
 
 [start]
-cmd = "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"
+# Default: run supervisor (Main VPS)
+# Override in Coolify for Vultr: php artisan horizon
+cmd = "/app/deploy/start.sh"

@@ -226,78 +226,47 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Dynamic Queue Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Uses HORIZON_QUEUES env var to determine which queues this instance handles.
+    | This allows the same codebase to run on both Main VPS and Vultr Mercenary.
+    |
+    | Main VPS:  HORIZON_QUEUES=default,forensics
+    | Mercenary: HORIZON_QUEUES=scraper
+    |
+    */
+
     'defaults' => [
-        // Main VPS: default jobs (emails, notifications, etc.)
-        'main-supervisor' => [
+        'supervisor-1' => [
             'connection' => 'redis',
-            'queue' => ['default'],
+            'queue' => explode(',', env('HORIZON_QUEUES', 'default')),
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
-            'maxProcesses' => 3,
+            'maxProcesses' => (int) env('HORIZON_MAX_PROCESSES', 5),
             'maxTime' => 0,
             'maxJobs' => 1000,
-            'memory' => 128,
-            'tries' => 3,
-            'timeout' => 60,
-            'nice' => 0,
-        ],
-
-        // Main VPS: forensics/intel jobs (WHOIS, brand analysis, stats)
-        'forensics-supervisor' => [
-            'connection' => 'redis',
-            'queue' => ['forensics'],
-            'balance' => 'auto',
-            'autoScalingStrategy' => 'time',
-            'maxProcesses' => 2,
-            'maxTime' => 0,
-            'maxJobs' => 500,
-            'memory' => 256,
-            'tries' => 3,
-            'timeout' => 300,
-            'nice' => 0,
-        ],
-
-        // Mercenary VPS: scraper jobs (yt-dlp, transcript fetching)
-        'scraper-supervisor' => [
-            'connection' => 'redis',
-            'queue' => ['scraper'],
-            'balance' => 'simple',
-            'maxProcesses' => 2,
-            'maxTime' => 0,
-            'maxJobs' => 100, // Rotate worker frequently to avoid detection patterns
-            'memory' => 512,
-            'tries' => 1, // Don't retry scrapers - they might be blocked
-            'timeout' => 120,
+            'memory' => (int) env('HORIZON_MEMORY', 256),
+            'tries' => env('APP_SERVICE') === 'scraper' ? 1 : 3,
+            'timeout' => env('APP_SERVICE') === 'scraper' ? 300 : 120,
             'nice' => 0,
         ],
     ],
 
     'environments' => [
         'production' => [
-            'main-supervisor' => [
-                'maxProcesses' => 5,
+            'supervisor-1' => [
+                'maxProcesses' => (int) env('HORIZON_MAX_PROCESSES', 5),
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
-            ],
-            'forensics-supervisor' => [
-                'maxProcesses' => 3,
-                'balanceMaxShift' => 1,
-                'balanceCooldown' => 3,
-            ],
-            'scraper-supervisor' => [
-                'maxProcesses' => 4,
             ],
         ],
 
         'local' => [
-            'main-supervisor' => [
-                'maxProcesses' => 2,
-            ],
-            'forensics-supervisor' => [
-                'maxProcesses' => 1,
-            ],
-            'scraper-supervisor' => [
-                'maxProcesses' => 1,
+            'supervisor-1' => [
+                'maxProcesses' => 3,
             ],
         ],
     ],
