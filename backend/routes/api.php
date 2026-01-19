@@ -53,6 +53,7 @@ Route::get('/stats', function () {
 });
 
 // Helper function to map sponsorship to data
+if (!function_exists('mapSponsorshipToData')) {
 function mapSponsorshipToData(Sponsorship $s, ?Brand $brand = null, ?Creator $creator = null): SponsorshipData {
     return new SponsorshipData(
         id: $s->id,
@@ -73,7 +74,7 @@ function mapSponsorshipToData(Sponsorship $s, ?Brand $brand = null, ?Creator $cr
         creator_slug: $creator?->slug ?? $s->creator?->slug,
         is_undisclosed: $s->isUndisclosed(),
     );
-}
+}}
 
 // Brands
 Route::get('/brands', function () {
