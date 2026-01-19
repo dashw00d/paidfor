@@ -52,7 +52,7 @@ cmds = [
     "php artisan filament:cache-components",
 
     # Install Python packages
-    "python -m pip install supervisor yt-dlp",
+    "pip3 install supervisor yt-dlp",
 
     # Make deployment scripts executable
     "chmod +x /app/deploy/*.sh || true"
