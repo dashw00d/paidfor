@@ -67,7 +67,7 @@ class AffiliateLinkResource extends Resource
                 TextColumn::make('brand.name')
                     ->searchable(),
                 TextColumn::make('url')
-                    ->icon(Heroicon::MiniArrowTopRightOnSquare)
+                    ->icon(Heroicon::ArrowTopRightOnSquare)
                     ->url(fn (AffiliateLink $record): string => $record->url, shouldOpenInNewTab: true)
                     ->limit(30)
                     ->searchable(),
