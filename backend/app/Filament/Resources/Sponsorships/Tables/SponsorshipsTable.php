@@ -8,7 +8,10 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Enums\FontFamily;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class SponsorshipsTable
 {
@@ -17,7 +20,8 @@ class SponsorshipsTable
         return $table
             ->columns([
                 TextColumn::make('video.title')
-                    ->searchable(),
+                    ->searchable()
+                    ->limit(40),
                 TextColumn::make('start_time')
                     ->numeric()
                     ->sortable(),
@@ -41,7 +45,8 @@ class SponsorshipsTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('uuid')
                     ->label('UUID')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('sb_category')
                     ->searchable(),
                 TextColumn::make('script_similarity_score')
@@ -60,10 +65,48 @@ class SponsorshipsTable
                     ->limit(50)
                     ->copyable()
                     ->color('gray')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('brand')
+                    ->relationship('brand', 'name')
+                    ->searchable()
+                    ->preload(),
+                SelectFilter::make('creator')
+                    ->relationship('creator', 'name')
+                    ->searchable()
+                    ->preload(),
+                SelectFilter::make('script_level')
+                    ->label('Script Level')
+                    ->options([
+                        'high' => 'Likely Scripted (>70%)',
+                        'medium' => 'Partially Scripted (40-70%)',
+                        'low' => 'Authentic (<40%)',
+                        'unknown' => 'Unknown',
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value']) {
+                        'high' => $query->where('script_similarity_score', '>', 70),
+                        'medium' => $query->whereBetween('script_similarity_score', [40, 70]),
+                        'low' => $query->where('script_similarity_score', '<', 40),
+                        'unknown' => $query->whereNull('script_similarity_score'),
+                        default => $query,
+                    }),
+                Filter::make('has_transcript')
+                    ->label('Has Transcript')
+                    ->query(fn (Builder $query): Builder => $query->whereNotNull('transcript_segment'))
+                    ->toggle(),
+                SelectFilter::make('sb_category')
+                    ->label('SponsorBlock Category')
+                    ->options([
+                        'sponsor' => 'Sponsor',
+                        'selfpromo' => 'Self Promotion',
+                        'interaction' => 'Interaction',
+                        'intro' => 'Intro',
+                        'outro' => 'Outro',
+                        'preview' => 'Preview',
+                        'music_offtopic' => 'Music/Offtopic',
+                        'filler' => 'Filler',
+                    ]),
             ])
             ->recordActions([
                 ViewAction::make(),

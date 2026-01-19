@@ -6,6 +6,8 @@ use App\Filament\Resources\Brands\Pages\CreateBrand;
 use App\Filament\Resources\Brands\Pages\EditBrand;
 use App\Filament\Resources\Brands\Pages\ListBrands;
 use App\Filament\Resources\Brands\Pages\ViewBrand;
+use App\Filament\Resources\Brands\RelationManagers\AffiliateLinksRelationManager;
+use App\Filament\Resources\Brands\RelationManagers\SponsorshipsRelationManager;
 use App\Filament\Resources\Brands\Schemas\BrandForm;
 use App\Filament\Resources\Brands\Schemas\BrandInfolist;
 use App\Filament\Resources\Brands\Tables\BrandsTable;
@@ -15,12 +17,28 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+use UnitEnum;
 
 class BrandResource extends Resource
 {
     protected static ?string $model = Brand::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
+
+    protected static UnitEnum|string|null $navigationGroup = 'Content';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        return [
+            'Risk Score' => $record->shill_score ? $record->shill_score.'%' : '-',
+            'Sponsorships' => $record->total_sponsorships ?? 0,
+        ];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -40,7 +58,8 @@ class BrandResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            SponsorshipsRelationManager::class,
+            AffiliateLinksRelationManager::class,
         ];
     }
 

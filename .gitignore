@@ -49,3 +49,7 @@ yarn-error.log*
 # Testing
 .phpunit.result.cache
 coverage/
+
+# Large Files
+*.csv
+*.zip

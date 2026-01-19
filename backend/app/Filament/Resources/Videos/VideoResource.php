@@ -6,6 +6,9 @@ use App\Filament\Resources\Videos\Pages\CreateVideo;
 use App\Filament\Resources\Videos\Pages\EditVideo;
 use App\Filament\Resources\Videos\Pages\ListVideos;
 use App\Filament\Resources\Videos\Pages\ViewVideo;
+use App\Filament\Resources\Videos\RelationManagers\AffiliateLinksRelationManager;
+use App\Filament\Resources\Videos\RelationManagers\CommentsRelationManager;
+use App\Filament\Resources\Videos\RelationManagers\SponsorshipsRelationManager;
 use App\Filament\Resources\Videos\Schemas\VideoForm;
 use App\Filament\Resources\Videos\Schemas\VideoInfolist;
 use App\Filament\Resources\Videos\Tables\VideosTable;
@@ -15,12 +18,28 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+use UnitEnum;
 
 class VideoResource extends Resource
 {
     protected static ?string $model = Video::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFilm;
+
+    protected static UnitEnum|string|null $navigationGroup = 'Content';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        return [
+            'Creator' => $record->creator?->name ?? '-',
+            'Status' => $record->status ?? '-',
+        ];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -40,7 +59,9 @@ class VideoResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            SponsorshipsRelationManager::class,
+            CommentsRelationManager::class,
+            AffiliateLinksRelationManager::class,
         ];
     }
 

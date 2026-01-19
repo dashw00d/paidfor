@@ -7,7 +7,10 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class BrandsTable
 {
@@ -41,7 +44,27 @@ class BrandsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('risk_level')
+                    ->label('Risk Level')
+                    ->options([
+                        'high' => 'High Risk (>70)',
+                        'medium' => 'Medium Risk (40-70)',
+                        'low' => 'Low Risk (<40)',
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value']) {
+                        'high' => $query->where('shill_score', '>', 70),
+                        'medium' => $query->whereBetween('shill_score', [40, 70]),
+                        'low' => $query->where('shill_score', '<', 40),
+                        default => $query,
+                    }),
+                Filter::make('has_sponsorships')
+                    ->label('Has Sponsorships')
+                    ->query(fn (Builder $query): Builder => $query->where('total_sponsorships', '>', 0))
+                    ->toggle(),
+                Filter::make('has_forensics')
+                    ->label('Has Forensics')
+                    ->query(fn (Builder $query): Builder => $query->whereHas('forensics'))
+                    ->toggle(),
             ])
             ->recordActions([
                 ViewAction::make(),

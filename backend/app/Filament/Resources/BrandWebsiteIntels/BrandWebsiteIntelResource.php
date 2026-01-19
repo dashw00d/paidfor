@@ -18,7 +18,9 @@ class BrandWebsiteIntelResource extends Resource
 {
     protected static ?string $model = BrandWebsiteIntel::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGlobeAlt;
+
+    protected static bool $shouldRegisterNavigation = false;
 
     public static function form(Schema $schema): Schema
     {
