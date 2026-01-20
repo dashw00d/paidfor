@@ -128,7 +128,6 @@ apt-get install -y \
     php8.3-zip \
     php8.3-mysql \
     php8.3-redis \
-    php8.3-pcntl \
     git \
     unzip
 
@@ -144,7 +143,7 @@ apt-get install -y ffmpeg
 
 # Clone repo
 cd /opt
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git paidfor
+git clone https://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@github.com/dashw00d/paidfor.git paidfor
 cd paidfor/backend
 
 # Install dependencies (no dev)
@@ -152,7 +151,7 @@ composer install --no-dev --optimize-autoloader --no-interaction
 
 echo "=== Base setup complete. Now configure .env ==="
 ```
-
+https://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@github.com:dashw00d/paidfor.git
 ---
 
 ## Step 4: Configure Mercenary .env
@@ -162,22 +161,22 @@ Create `/opt/paidfor/backend/.env`:
 ```env
 APP_NAME="PaidFor Mercenary"
 APP_ENV=production
-APP_KEY=base64:SAME_KEY_AS_MISSION_CONTROL
+APP_KEY=base64:iMHwtjujn13JcC5iSBXZYX+KYXB/lbvgao0yBYZmyGQ=
 APP_DEBUG=false
 APP_URL=http://localhost
 
 # Connect to Mission Control MySQL
 DB_CONNECTION=mysql
-DB_HOST=YOUR_MISSION_CONTROL_IP
+DB_HOST=154.53.46.109
 DB_PORT=3306
 DB_DATABASE=paidfor
-DB_USERNAME=scraper
-DB_PASSWORD=your-db-password
+DB_USERNAME=ryan
+DB_PASSWORD=AnrMKPlAhwpeQQ7RH7ZAyOZmgwswxZ9iMoXxoXRMphnJb6Rk9Sa8ExBc4fRv448r
 
 # Connect to Mission Control Redis
-REDIS_CLIENT=phpredis
-REDIS_HOST=YOUR_MISSION_CONTROL_IP
-REDIS_PASSWORD=your-redis-password
+REDIS_CLIENT=predis
+REDIS_HOST=154.53.46.109
+REDIS_PASSWORD=idUiAFmD8xJacK4eexgaJrkDuBqOO4P1GkYPnxLNnNjcMRU91oOeAlJeIqPqeeBj
 REDIS_PORT=6379
 
 # Queue via Redis
@@ -189,15 +188,15 @@ HORIZON_NAME=vultr-mercenary-01
 
 # Scraper settings
 SCRAPER_IPV6_ENABLED=true
-SCRAPER_IPV6_PREFIX=2001:19f0:xxxx:xxxx
+SCRAPER_IPV6_PREFIX=2001:19f0:1000:eb2b
 SCRAPER_QUEUE=scraper
 SCRAPER_SLEEP_REQUESTS=1.5
 SCRAPER_MIN_SLEEP=2
 SCRAPER_MAX_SLEEP=10
 
 # Self-destruct capability (optional)
-VULTR_API_KEY=your-vultr-api-key
-VULTR_INSTANCE_ID=this-instance-id
+VULTR_API_KEY=BPSKCNK323AWFIBBQZKR3UU7YNUGUA37YYVA
+VULTR_INSTANCE_ID=a1840526-d146-4431-9832-dba4c0591fa0
 ```
 
 **Important**: `APP_KEY` must match Mission Control exactly.

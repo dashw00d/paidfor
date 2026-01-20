@@ -19,7 +19,7 @@ class CreatorInfolist
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make('Overview')
-                            ->icon(Heroicon::MiniInformationCircle)
+                            ->icon(Heroicon::InformationCircle)
                             ->schema([
                                 Section::make('Identity')
                                     ->columns(2)
@@ -36,7 +36,7 @@ class CreatorInfolist
                                     ]),
                             ]),
                         Tab::make('Stats')
-                            ->icon(Heroicon::MiniChartBar)
+                            ->icon(Heroicon::ChartBar)
                             ->schema([
                                 Section::make('Overview')
                                     ->columns(3)

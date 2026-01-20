@@ -11,9 +11,10 @@ mkdir -p /app/storage/logs /app/storage/framework/cache /app/storage/framework/s
 mkdir -p /app/storage/app/public
 mkdir -p /app/bootstrap/cache
 
-# Set ownership and permissions for php-fpm (runs as nobody:nogroup)
-chown -R nobody:nogroup /app/storage /app/bootstrap/cache 2>/dev/null || true
-chmod -R 775 /app/storage /app/bootstrap/cache 2>/dev/null || true
+# Set permissions for storage (make world-writable to handle any user)
+chmod -R 777 /app/storage /app/bootstrap/cache
+# Clear any existing log that might have wrong permissions
+rm -f /app/storage/logs/*.log 2>/dev/null || true
 
 # Run migrations (safe with --force)
 echo "Running migrations..."
@@ -30,8 +31,8 @@ php /app/artisan route:cache
 php /app/artisan view:cache
 php /app/artisan filament:cache-components || true
 
-# Re-chown after caching (cache commands create files as root)
-chown -R nobody:nogroup /app/storage /app/bootstrap/cache 2>/dev/null || true
+# Re-fix permissions after caching (cache commands create files as root)
+chmod -R 777 /app/storage /app/bootstrap/cache
 
 # Determine startup mode
 if [ "${APP_SERVICE}" = "scraper" ]; then

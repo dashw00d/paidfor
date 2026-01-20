@@ -159,7 +159,7 @@ https://github_pat_11AFA7AMI0jIUhCqrgC2Qj_Moh5aQqxzf1oEW1PwaMW5zIEzHHkhfCWTi3FPy
 Create `/opt/paidfor/backend/.env`:
 
 ```env
-APP_NAME="PaidFor Mercenary"
+APP_NAME="PaidFor"
 APP_ENV=production
 APP_KEY=base64:iMHwtjujn13JcC5iSBXZYX+KYXB/lbvgao0yBYZmyGQ=
 APP_DEBUG=false

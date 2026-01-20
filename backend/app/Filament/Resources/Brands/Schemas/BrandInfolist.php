@@ -20,7 +20,7 @@ class BrandInfolist
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make('Overview')
-                            ->icon(Heroicon::MiniInformationCircle)
+                            ->icon(Heroicon::InformationCircle)
                             ->schema([
                                 Section::make('Identity')
                                     ->columns(2)
@@ -53,7 +53,7 @@ class BrandInfolist
                                     ]),
                             ]),
                         Tab::make('Stats')
-                            ->icon(Heroicon::MiniChartBar)
+                            ->icon(Heroicon::ChartBar)
                             ->schema([
                                 Section::make('Reach & Engagement')
                                     ->columns(3)
@@ -133,7 +133,7 @@ class BrandInfolist
                                     ]),
                             ]),
                         Tab::make('Forensics')
-                            ->icon(Heroicon::MiniMagnifyingGlass)
+                            ->icon(Heroicon::MagnifyingGlass)
                             ->schema([
                                 Section::make('Risk Assessment')
                                     ->columns(2)
@@ -229,7 +229,7 @@ class BrandInfolist
                                     ]),
                             ]),
                         Tab::make('Website Intel')
-                            ->icon(Heroicon::MiniGlobeAlt)
+                            ->icon(Heroicon::GlobeAlt)
                             ->schema([
                                 Section::make('Website Analysis')
                                     ->columns(2)
