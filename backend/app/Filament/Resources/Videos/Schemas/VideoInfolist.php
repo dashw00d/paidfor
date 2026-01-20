@@ -46,12 +46,16 @@ class VideoInfolist
                 TextEntry::make('category')
                     ->placeholder('-'),
                 TextEntry::make('tags')
+                    ->listWithLineBreaks()
+                    ->bulleted()
                     ->placeholder('-')
                     ->columnSpanFull(),
                 IconEntry::make('is_official_paid_promotion')
                     ->boolean(),
                 TextEntry::make('status'),
                 TextEntry::make('raw_json')
+                    ->formatStateUsing(fn ($state) => $state ? json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) : null)
+                    ->prose()
                     ->placeholder('-')
                     ->columnSpanFull(),
                 TextEntry::make('raw_subtitles')
