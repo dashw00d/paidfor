@@ -46,7 +46,7 @@ Artisan::command('sponsorblock:import {file} {--min-votes=5} {--all-categories} 
     return 0;
 })->purpose('Import sponsorship data from SponsorBlock CSV export');
 
-Artisan::command('videos:enrich {--limit=100} {--priority} {--no-comments} {--no-subtitles} {--sync}', function (int $limit, bool $priority, bool $noComments, bool $noSubtitles, bool $sync) {
+Artisan::command('videos:enrich {--limit=100} {--priority} {--no-comments} {--no-subtitles} {--sync}', function (int $limit = 100, bool $priority = false, bool $noComments = false, bool $noSubtitles = false, bool $sync = false) {
     // Build query for unscraped videos
     $query = Video::whereNull('scraped_at')
         ->where('status', 'available');
@@ -261,7 +261,7 @@ Artisan::command('backfill:status', function () {
     return 0;
 })->purpose('Show current backfill progress');
 
-Artisan::command('scraper:dispatch {--limit=1000} {--priority} {--jitter=5} {--no-comments} {--no-subtitles}', function (int $limit, bool $priority, int $jitter, bool $noComments, bool $noSubtitles) {
+Artisan::command('scraper:dispatch {--limit=1000} {--priority} {--jitter=5} {--no-comments} {--no-subtitles}', function (int $limit = 1000, bool $priority = false, int $jitter = 5, bool $noComments = false, bool $noSubtitles = false) {
     $this->info('=== Scraper Dispatch ===');
     $this->info("Limit: {$limit} videos");
     $this->info("Priority mode: " . ($priority ? 'Yes (high-sponsorship videos first)' : 'No'));
