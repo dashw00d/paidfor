@@ -161,7 +161,7 @@ Create `/opt/paidfor/backend/.env`:
 ```env
 APP_NAME="PaidFor Mercenary"
 APP_ENV=production
-APP_KEY=base64:iMHwtjujn13JcC5iSBXZYX+KYXB/lbvgao0yBYZmyGQ=
+APP_KEY=base64:REPLACE_WITH_GENERATED_KEY
 APP_DEBUG=false
 APP_URL=http://localhost
 
